@@ -1526,18 +1526,16 @@ def main():
         ("01", "ABOUT", "Hello, I'm", "Hemashree.", "WHO I AM", "about"),
         ("02", "EDUCATION & PROGRAMS", "Where I", "learned.", "SCHOOL · UNIVERSITY · PROGRAMS", "education"),
         ("03", "MAIN PROJECTS", "Things I've", "built.", "SEATLOCK · ROOTLENS · TRIAGEIQ · GITLOOM", "work"),
-        ("04", "OPEN SOURCE", "Built in", "the open.", "MERGED PRS · MIT REPOS", "opensource"),
-        ("05", "CHROME EXTENSIONS", "Tools I built", "for the browser.", "6 EXTENSIONS · FREE", "extensions"),
-        ("06", "YOUTUBE", "Byte", "Decoded.", "TECH · PROJECTS · AI · CODING", "youtube"),
-        ("07", "PLAY", "Play on my", "portfolio.", "4 MINI-GAMES", "play"),
-        ("08", "COMMIT LOG", "A year of", "building.", "CONTRIBUTIONS", "commits"),
-        ("09", "CONNECT", "Let's", "talk.", "SAY HI", "connect"),
+        ("04", "CHROME EXTENSIONS", "Tools I built", "for the browser.", "6 EXTENSIONS · FREE", "extensions"),
+        ("05", "YOUTUBE", "Byte", "Decoded.", "TECH · PROJECTS · AI · CODING", "youtube"),
+        ("06", "COMMIT LOG", "A year of", "building.", "CONTRIBUTIONS", "commits"),
+        ("07", "CONNECT", "Let's", "talk.", "SAY HI", "connect"),
     ]
     # a silver chess piece turns up in some of the section titles
     piece = {
         "about": chess_layer.queen_rises("pcQ"),
         "work": chess_layer.knight_hops("pcN"),
-        "play": chess_layer.rook_slides("pcR"),
+        "extensions": chess_layer.rook_slides("pcR"),
         "commits": chess_layer.pawn_marches("pcP"),
     }
     for t in titles:
