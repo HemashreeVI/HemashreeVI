@@ -1,7 +1,7 @@
 <a href="https://hemashreevi.github.io"><img src="./assets/intro/journey-book.webp?v=3e215c02" width="100%" alt="The journey of Hemashree, a brown leather book that opens and turns its pages. Before we begin: nine chapters, one stubborn engineer. 2009 to 2023, MIRS School, with photos of the school and its garden: science topper with 99 out of 100. August 2023, VIT Chennai: B.Tech CSE, team lead at CodeYGen. May to July 2025, research intern at VIT Chennai: pose estimation with MMPose. June 2025, Singapore: NUS Industry 4.0 at NTU, SuperAI, IBM Gen AI, with photos at NTU and the Merlion. July to September 2025, dental X-ray AI: 31 conditions. 2025 to 26, two patents: a smart walker and a hazard rover. 2026, backend and DevOps: SeatLock, RootLens, TriageIQ. October 2026, open source: first pull request merged. Now, chapter infinity: the next page is yours. Signed, Hemashree."></a>
 
 <p align="center">
-  <img src="https://komarev.com/ghpvc/?username=HemashreeVI&label=PROFILE%20VIEWS&color=839DFB&style=flat-square&base=1000" alt="Profile views">
+  <img src="https://komarev.com/ghpvc/?username=HemashreeVI&label=PROFILE%20VIEWS&color=839DFB&style=flat-square&base=10" alt="Profile views">
   <a href="https://github.com/HemashreeVI?tab=followers"><img src="https://img.shields.io/github/followers/HemashreeVI?label=FOLLOWERS&style=flat-square&logo=github&logoColor=E6E9F0&color=7FE0E8&labelColor=10131F" alt="GitHub followers"></a>
   <img src="https://img.shields.io/badge/STATUS-OPEN_TO_WORK-8FE3C8?style=flat-square&labelColor=10131F" alt="Status: open to work">
 </p>
