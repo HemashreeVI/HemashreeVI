@@ -51,6 +51,10 @@
   .board { position: absolute; top: -9px; width: 309px; height: 408px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
   #boardL { left: -9px; border-radius: 10px 0 0 10px; }
   #boardR { left: 300px; border-radius: 0 10px 10px 0; }
+  .logo { position: absolute; right: 24px; top: 24px; height: 44px; mix-blend-mode: multiply; }
+  .signwrap { position: absolute; right: 26px; bottom: 30px; width: 170px; overflow: hidden; }
+  .sign2 { display: block; width: 170px; }
+  .pen { position: absolute; width: 46px; height: 46px; pointer-events: none; display: none; }
   .sign { position: absolute; right: 26px; bottom: 30px; width: 170px; }
 </style></head>
 <body><div id="stage">
@@ -68,26 +72,18 @@ const pola = (src, x, y, w, h, rot, cap, tape = true) => `<div class="pola" styl
   (tape ? `<div class="tape" style="left:${x + w / 2 - 20}px;top:${y - 8}px;transform:rotate(${rot - 6}deg)"></div>` : '');
 
 const CH = [
-  { date: '2009 – 2023', title: 'MIRS School', body: 'Fourteen years and one science topper: 99 out of 100. Picked up a Cambridge English certificate on the way.', note: 'where the curiosity started',
+  { logo: ['mirs.png'], logoH: 50, date: '2009 – 2023', title: 'MIRS School', body: 'Fourteen years and one science topper: 99 out of 100. Picked up a Cambridge English certificate on the way.', note: 'where the curiosity started',
     pic: ink(`<rect x="34" y="40" width="150" height="190" rx="6" class="ink"/><path d="M58 40 V230" class="ink" style="stroke:#D6336C;stroke-width:1.2"/>` +
       [80, 104, 128, 152, 176, 200].map(y => `<path d="M66 ${y} H${170 - (y % 3) * 8}" class="ink" style="stroke-width:1.2;opacity:.5"/>`).join('') +
       `<ellipse cx="150" cy="86" rx="46" ry="30" class="red" transform="rotate(-8 150 86)"/><text x="150" y="96" text-anchor="middle" style="font:700 28px Caveat;fill:#D6336C">99/100</text>` +
       `<path d="M190 150 l22 -40 l10 6 l-22 40 z M190 150 l-3 10 l9 -5" class="ink"/>`) },
-  { date: 'AUG 2023', title: 'VIT Chennai', body: 'B.Tech in Computer Science Engineering. Team lead at CodeYGen, and design lead for the fitness club by night.', note: "day one: had no idea what Kafka was",
+  { logo: ['vit.png'], logoH: 34, date: 'AUG 2023', title: 'VIT Chennai', body: 'B.Tech in Computer Science Engineering. Team lead at CodeYGen, and design lead for the fitness club by night.', note: "day one: had no idea what Kafka was",
     pic: pola('photo.jpg', 52, 64, 186, 226, -3, 'first year ✦') },
-  { date: 'MAY – JUL 2025', title: 'Research intern', body: 'Human pose estimation with MMPose, checked frame by frame against Kinovea.', note: 'taught a computer to watch people walk',
-    pic: ink(`<g transform="translate(70 20)">` +
-      `<circle cx="50" cy="28" r="14" class="ink"/>` +
-      `<path d="M50 42 V120 M50 62 L18 96 L8 130 M50 62 L84 92 L100 124 M50 120 L28 170 L22 220 M50 120 L74 168 L88 216" class="ink"/>` +
-      [[50,42],[18,96],[8,130],[84,92],[100,124],[50,120],[28,170],[22,220],[74,168],[88,216]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#D6336C"/>`).join('') +
-      `</g><text x="20" y="242" style="font:600 16px Caveat;fill:#5B6BC7">17 keypoints, 30 fps</text>`) },
-  { date: 'JUN 2025', title: 'Singapore', body: 'NUS Industry 4.0 programme, SuperAI at Marina Bay Sands, and an IBM Generative AI certificate.', note: 'first flight, all for code ✈',
-    pic: ink(`<path d="M10 200 H230" class="ink"/>` +
-      `<path d="M34 200 L40 104 L50 104 L54 200 M66 200 L70 100 L80 100 L86 200 M98 200 L100 104 L110 104 L118 200" class="ink" style="fill:#DCE2F7"/>` +
-      `<path d="M24 92 H128 Q136 92 134 98 H26 Q20 98 24 92 Z" class="ink" style="fill:#1B2559"/>` +
-`<path d="M140 200 V150 M150 200 V130 M162 200 V160 M176 200 V120 M188 200 V140 M204 200 V165" class="ink"/>` +
-      `<path d="M120 215 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 M20 225 q10 -6 20 0 t20 0 t20 0 t20 0" class="ink" style="stroke-width:1.2;opacity:.6"/>` +
-      `<path d="M150 40 l40 -14 l-30 22 l-4 14 l-6 -14 z" class="ink"/><path d="M60 40 q30 -20 60 6" class="ink" style="stroke-dasharray:4 5;stroke-width:1.4"/>`) },
+  { logo: ['vit.png'], logoH: 30, date: 'MAY – JUL 2025', title: 'Research intern', body: 'Human pose estimation with MMPose at VIT Chennai, checked frame by frame against Kinovea.', note: 'taught a computer to watch people walk',
+    pic: pola('vit-campus.webp', 18, 70, 240, 120, -2.5, 'VIT Chennai') + ink(`<g transform="translate(150 150) scale(.55)"><circle cx="50" cy="28" r="14" class="ink"/><path d="M50 42 V120 M50 62 L18 96 L8 130 M50 62 L84 92 L100 124 M50 120 L28 170 L22 220 M50 120 L74 168 L88 216" class="ink"/>` +
+      [[50,42],[18,96],[8,130],[84,92],[100,124],[50,120],[28,170],[22,220],[74,168],[88,216]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#D6336C"/>`).join('') + `</g>`) },
+  { logo: ['ntu.png', 'nus.png'], logoH: 26, date: 'JUN 2025', title: 'Singapore', body: 'NUS Industry 4.0 programme at NTU, SuperAI at Marina Bay Sands, and an IBM Generative AI certificate.', note: 'first flight, all for code ✈',
+    pic: pola('sg-merlion.webp', 128, 112, 112, 150, 5, 'the Merlion') + pola('sg-ntu.webp', 18, 58, 126, 168, -4, 'NTU, Singapore') },
   { date: 'JUL – SEP 2025', title: 'Dental X-ray AI', body: 'YOLOv9 reading 13,000+ panoramic X-rays: 31 conditions, with heatmaps of where the model looked.', note: 'a very patient dataset',
     pic: pola('dental.webp', 26, 82, 232, 136, 2.5, '31 classes, mAP 38.7%') },
   { date: '2025 – 26', title: 'Two patents', body: 'A smart walker that predicts a fall before it happens, and a rover that maps hazards in disaster zones.', note: 'co-inventor. still sinking in.',
@@ -105,8 +101,8 @@ const CH = [
     pic: pola('id-photo.webp', 60, 72, 170, 170, 3, 'still building ✦') },
 ];
 const pageL = (c, i) => `<div class="page-inner">${c.pic}<div class="date">${c.date}</div><div class="num">${i * 2 + 1}</div></div>`;
-const pageR = (c, i) => `<div class="chap">chapter ${String(i + 1).padStart(2, '0')}</div><div class="title">${c.title}</div><div class="body">${c.body}</div>` +
-  `<div class="note"${c.last ? ' style="bottom:118px"' : ''}>${c.note}</div>${c.last ? '<img class="sign" src="sign.png">' : ''}<div class="num">${i * 2 + 2}</div>`;
+const pageR = (c, i) => `${c.logo ? c.logo.map((l, k) => `<img class="logo" src="${l}" style="right:${24 + k * 96}px;height:${c.logoH || 44}px">`).join('') : ''}<div class="chap">chapter ${String(i + 1).padStart(2, '0')}</div><div class="title">${c.title}</div><div class="body">${c.body}</div>` +
+  `<div class="note"${c.last ? ' style="bottom:118px"' : ''}>${c.note}</div>${c.last ? '<div class="signwrap"><img class="sign2" src="sign.png"></div><svg class="pen" viewBox="0 0 60 60"><g transform="rotate(35 30 30)"><rect x="25" y="-30" width="10" height="56" rx="3" fill="#1B2559"/><rect x="25" y="-6" width="10" height="6" fill="#C9A15E"/><path d="M25 26 L35 26 L30 40 Z" fill="#C9A15E"/><path d="M29.2 36 L30.8 36 L30 40 Z" fill="#1B2559"/></g></svg>' : ''}<div class="num">${i * 2 + 2}</div>`;
 const COVER = `<div class="frame"></div><div class="t1">the journey of</div><div class="t2">Hemashree</div><div class="t3">2009 → NOW</div>` +
   `<svg class="orn" viewBox="0 0 60 60"><path d="M30 6 L36 24 L54 30 L36 36 L30 54 L24 36 L6 30 L24 24 Z" fill="none" stroke="#E0B96E" stroke-width="1.6"/><circle cx="30" cy="30" r="3" fill="#E0B96E"/></svg>`;
 const INSIDE = `<div class="ex">this book belongs to<br><span style="font:600 28px Caveat;color:#2742C4">Hemashree</span><br><span style="font-size:14px">a CSE student who keeps building</span></div>`;
@@ -118,7 +114,7 @@ const PROLOGUE = `<div class="chap">before we begin</div><div class="title">Nine
   `<div class="body" style="top:166px">Every page is a place I learned something. Some were classrooms, some were bugs at 2 a.m.</div>` +
   `<div class="note">turn the page →</div><div class="num">i</div>`;
 S.splice(1, 0, { L: { cls: 'leather inside', html: INSIDE }, R: { cls: 'paper', html: PROLOGUE } });
-const HOLD0 = 0.9, STEP = 2.45, FLIP = 0.95, END_HOLD = 3.4;
+const HOLD0 = 0.9, STEP = 2.45, FLIP = 0.95, END_HOLD = 4.6;
 const NFLIPS = S.length - 1;
 const DUR = HOLD0 + (NFLIPS - 1) * STEP + FLIP + END_HOLD;
 window.DUR = DUR;
@@ -136,7 +132,7 @@ function setPage(el, p, extraCls = '') {
 }
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
-function render(t) {
+function drawFrame(t) {
   // which flip are we in?
   let i = Math.floor((t - HOLD0) / STEP); let p = 0;
   if (t < HOLD0) { i = -1; } else {
@@ -148,14 +144,15 @@ function render(t) {
   const s = i < 0 ? 0 : i;                       // spread showing (before any flip in progress)
   const flipping = i >= 0 && i < NFLIPS && p > 0 && p < 1;
   const cur = S[Math.min(s, S.length - 1)], nxt = S[Math.min(s + 1, S.length - 1)];
-  setPage($('left'), cur.L);
+  // once the turning page is past halfway it covers the left side: show the next left page underneath already
+  setPage($('left'), flipping && p > .5 ? nxt.L : cur.L);
   setPage($('right'), flipping ? nxt.R : cur.R);
   const flip = $('flip');
   if (flipping) {
     flip.style.display = 'block';
     setPage($('front'), cur.R); setPage($('back'), nxt.L);
     const ang = -180 * p;
-    flip.style.transform = `rotateY(${ang}deg) translateZ(1px)`;
+    flip.style.transform = `translateZ(2px) rotateY(${ang}deg)`;
     // shading: the turning page darkens as it lifts; the page beneath gets the shadow
     const lift = Math.sin(p * Math.PI);
     $('front').querySelector('.shade').style.background = `linear-gradient(90deg, rgba(0,0,0,${.06 + .3 * p}), rgba(255,255,255,${.12 * lift}) 60%, rgba(0,0,0,${.18 * p}))`;
@@ -174,10 +171,28 @@ function render(t) {
   $('boardR').style.display = s >= 1 || flipping ? 'block' : 'none';
   $('fade').style.opacity = t < .35 ? 1 - t / .35 : t > DUR - .45 ? (t - (DUR - .45)) / .45 : 0;
 }
-window.render = render;
-window.ready = Promise.all([document.fonts.ready, document.fonts.load('600 30px "Cormorant Garamond"'), document.fonts.load('600 21px Caveat'),
+// where the ink is in each column of the signature, so the pen tip follows the line it is writing
+let inkY = null;
+function measureInk() { inkY = [0.5, 0.542, 0.542, 0.539, 0.537, 0.54, 0.54, 0.543, 0.544, 0.554, 0.553, 0.555, 0.715, 0.701, 0.606, 0.553, 0.488, 0.426, 0.373, 0.314, 0.254, 0.233, 0.252, 0.313, 0.606, 0.611, 0.626, 0.634, 0.662, 0.672, 0.701, 0.742, 0.865, 0.844, 0.753, 0.642, 0.575, 0.51, 0.438, 0.376, 0.305, 0.242, 0.184, 0.158, 0.176, 0.534, 0.535, 0.53, 0.525, 0.524, 0.522, 0.513, 0.513, 0.568, 0.562, 0.557, 0.55, 0.545, 0.538, 0.531, 0.524, 0.519, 0.514, 0.507, 0.5, 0.493, 0.486, 0.483, 0.476, 0.543, 0.533, 0.549, 0.54, 0.516, 0.491, 0.469, 0.448, 0.427, 0.41, 0.394, 0.496, 0.463, 0.457, 0.531, 0.516, 0.498, 0.484, 0.47, 0.557, 0.539, 0.508, 0.622, 0.615, 0.611, 0.604, 0.597, 0.59, 0.583, 0.576, 0.569, 0.562, 0.554, 0.545, 0.538, 0.53, 0.534, 0.535, 0.529, 0.522, 0.513, 0.509, 0.503, 0.5, 0.493, 0.491, 0.531, 0.549, 0.592, 0.594, 0.594, 0.594, 0.59, 0.587, 0.583, 0.578, 0.575, 0.569, 0.564, 0.559, 0.554, 0.547, 0.542, 0.536, 0.707, 0.719, 0.674, 0.661, 0.646, 0.641, 0.632, 0.632, 0.541, 0.498, 0.515, 0.539, 0.577, 0.619, 0.495, 0.484, 0.474, 0.465, 0.458, 0.45, 0.443, 0.439, 0.559, 0.512, 0.456, 0.395, 0.331, 0.282, 0.234, 0.205, 0.178, 0.268, 0.358, 0.583, 0.585, 0.583, 0.583, 0.578, 0.576, 0.569, 0.566, 0.559, 0.552, 0.547, 0.54, 0.533, 0.524, 0.517, 0.51, 0.502, 0.495, 0.486, 0.456, 0.443, 0.498, 0.514, 0.488, 0.517, 0.597, 0.595, 0.594, 0.589, 0.585, 0.582, 0.576, 0.571, 0.564, 0.559, 0.554, 0.547, 0.54, 0.531, 0.523, 0.516, 0.528, 0.533, 0.53, 0.525, 0.522, 0.522, 0.515, 0.512, 0.569, 0.562, 0.557, 0.552, 0.545, 0.54, 0.533, 0.526, 0.519, 0.514, 0.507, 0.5, 0.493, 0.528, 0.528, 0.524, 0.527, 0.524, 0.522, 0.513, 0.513, 0.566, 0.562, 0.557, 0.55, 0.545, 0.538, 0.531, 0.524, 0.519, 0.512, 0.507, 0.5, 0.493, 0.486, 0.483, 0.476, 0.469]; return Promise.resolve(); }
+function signPen(t) {
+  const wrap = document.querySelector('#right .signwrap'), pen = document.querySelector('#right .pen');
+  if (!wrap || !pen) return;
+  const start = HOLD0 + (NFLIPS - 1) * STEP + FLIP + .3, k = Math.max(0, Math.min(1, (t - start) / 2.2));
+  const kk = k < 1 ? k + .015 * Math.sin(k * 60) : 1;          // a little pen rhythm
+  wrap.style.width = (170 * Math.max(0, Math.min(1, kk))) + 'px';
+  if (k <= 0 || k >= 1 || !inkY) { pen.style.display = k >= 1 ? 'none' : (k <= 0 ? 'block' : 'none'); }
+  const img = wrap.querySelector('img'), h = img.offsetHeight || 48;
+  const col = Math.min(inkY ? inkY.length - 1 : 0, Math.floor((inkY ? inkY.length : 1) * k));
+  const x = 300 - 26 - 170 + 170 * k, y = 390 - 30 - h + h * (inkY ? inkY[col] : .5);
+  pen.style.display = k >= 1 ? 'none' : 'block';
+  pen.style.left = (x - 23 + 9) + 'px'; pen.style.top = (y - 46 + 2) + 'px';
+  pen.style.opacity = k <= 0 ? Math.max(0, Math.min(1, (t - start + .5) / .5)) : 1;
+}
+window.render = t => { drawFrame(t); signPen(t);
+  return Promise.all([...document.querySelectorAll('#book img')].map(im => im.complete && im.naturalWidth ? 0 : im.decode().catch(() => 0))); };
+window.ready = Promise.all([measureInk(), document.fonts.ready, document.fonts.load('600 30px "Cormorant Garamond"'), document.fonts.load('600 21px Caveat'),
   ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
     // preload every image used by the pages
-    return Promise.all(['photo.jpg', 'dental.webp', 'walker.webp', 'rover.webp', 'seatlock.webp', 'id-photo.webp', 'sign.png'].map(src => { const im = new Image(); im.src = src; return im.decode(); }));
+    return Promise.all(['photo.jpg', 'dental.webp', 'sg-ntu.webp', 'sg-merlion.webp', 'mirs.png', 'vit.png', 'vit-campus.webp', 'nus.png', 'ntu.png', 'walker.webp', 'rover.webp', 'seatlock.webp', 'id-photo.webp', 'sign.png'].map(src => { const im = new Image(); im.src = src; return im.decode(); }));
   });
 </script></body></html>
