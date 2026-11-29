@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: repo
       - run: python3 repo/scripts/viz/arcade.py ${{ github.repository_owner }} dist --theme midnight
