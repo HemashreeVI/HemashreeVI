@@ -1,0 +1,200 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c" width="1100" height="640"></canvas>
+<script>
+// A letter that gets crumpled into a ball, bounces, unfolds again (keeping faint creases) and is signed.
+const W = 1100, H = 640, DUR = 9.5;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const PW = 420, PH = 540;                      // paper size on screen when flat
+const photo = new Image(); photo.src = 'photo.webp';
+const sign = new Image(); sign.src = 'sign.png';
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// ---------------------------------------------------------------- the letter (texture)
+const shade = document.createElement('canvas'); shade.width = W; shade.height = H; const sg = shade.getContext('2d');
+const tex = document.createElement('canvas'); tex.width = PW * 2; tex.height = PH * 2;
+function drawLetter(sigK) {
+  const t = tex.getContext('2d'); t.setTransform(2, 0, 0, 2, 0, 0);
+  t.fillStyle = '#F6F1E7'; t.fillRect(0, 0, PW, PH);
+  for (let i = 0; i < 900; i++) { t.fillStyle = `rgba(120,100,70,${rnd() * .04})`; t.fillRect(rnd() * PW, rnd() * PH, 1.4, 1.4); }   // paper grain
+  t.strokeStyle = 'rgba(91,124,240,.22)'; t.lineWidth = 1;
+  for (let y = 214; y < 440; y += 26) { t.beginPath(); t.moveTo(34, y); t.lineTo(PW - 34, y); t.stroke(); }                     // ruled lines
+  t.strokeStyle = 'rgba(214,51,108,.35)'; t.beginPath(); t.moveTo(54, 120); t.lineTo(54, PH - 20); t.stroke();                   // margin line
+  // photo, taped on
+  t.save(); t.translate(PW - 120, 34); t.rotate(.06);
+  t.fillStyle = '#fff'; t.shadowColor = 'rgba(0,0,0,.18)'; t.shadowBlur = 6; t.fillRect(0, 0, 92, 108); t.shadowBlur = 0;
+  t.drawImage(photo, 6, 6, 80, 80);
+  t.fillStyle = '#5A4E3C'; t.font = "500 13px Caveat"; t.textAlign = 'center'; t.fillText('me ✦', 46, 101);
+  t.fillStyle = 'rgba(240,220,160,.75)'; t.save(); t.rotate(-.5); t.fillRect(8, 22, 34, 12); t.restore();
+  t.restore();
+  t.textAlign = 'left'; t.fillStyle = '#1B2559';
+  t.font = "italic 500 15px 'Cormorant Garamond'"; t.fillText('draft no. 3', 66, 58);
+  t.font = "600 31px 'Cormorant Garamond'"; t.fillText('Dear stranger,', 66, 102);
+  t.font = "500 18.5px Caveat"; t.fillStyle = '#2B2F55';
+  const para = "I wrote this three times. The first draft was too humble, the second read like a résumé, " +
+    "so here is the honest one. I'm the engineer who asks “what happens when it breaks?” before “what does it do?”. " +
+    "That question taught a walker to catch a fall, a rover to smell gas, and a booking system to never sell the same seat twice. " +
+    "I learned Japanese for fun, chess for patience and F1 for the thrill of shaving off milliseconds. " +
+    "If you're building something that matters, I'd love to be in the room. Let's write the next draft together.";
+  const maxW = PW - 66 - 36; let line = '', y = 168;
+  for (const word of para.split(' ')) {
+    const test = line ? line + ' ' + word : word;
+    if (t.measureText(test).width > maxW) { t.fillText(line, 66, y); line = word; y += 23; } else line = test;
+  }
+  t.fillText(line, 66, y);
+  t.fillStyle = '#2B2F55';
+  // doodles in the margin
+  t.strokeStyle = '#D6336C'; t.lineWidth = 1.6;
+  t.beginPath(); const hx = 40, hy = 330; t.moveTo(hx, hy + 6); t.bezierCurveTo(hx - 12, hy - 4, hx - 4, hy - 14, hx, hy - 5); t.bezierCurveTo(hx + 4, hy - 14, hx + 12, hy - 4, hx, hy + 6); t.stroke();   // heart
+  t.fillStyle = '#2742C4'; t.font = "16px serif"; t.fillText('✦', 30, 240);
+  drawSignature(t, PW - 250, 430, sigK);
+}
+
+// ---------------------------------------------------------------- the signature: a flourished monogram, broad-nib pen
+// One continuous stroke: a tall slanted H with a looped crossbar, a run of cursive loops that
+// shrink as the hand speeds up, then a swash that sweeps back underneath and flicks out.
+const sigPts = (() => {
+  const pts = [], SL = .32;                        // forward slant
+  const add = (x, y) => pts.push([x + (110 - y) * SL, y]);
+  const bez = (p0, p1, p2, p3, n = 46) => { for (let k = 0; k <= n; k++) { const t = k / n, a = (1 - t) ** 3, b = 3 * (1 - t) ** 2 * t, c = 3 * (1 - t) * t * t, d = t ** 3;
+    add(a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]); } };
+  bez([4, 70], [10, 40], [26, 4], [34, 6]);         // entry hairline up to the top of the first stem
+  bez([34, 6], [42, 8], [30, 70], [22, 108]);       // first stem: one heavy downstroke
+  bez([22, 108], [18, 124], [2, 104], [30, 66]);    // a small loop at its foot
+  bez([30, 66], [52, 40], [76, 64], [84, 24]);      // crossbar rises in an S
+  bez([84, 24], [88, 0], [70, -2], [72, 22]);       // loop at the top of the second stem
+  bez([72, 22], [74, 60], [62, 92], [66, 106]);     // second stem down
+  // cursive loops, shrinking: a prolate cycloid
+  const x0 = 70, base = 100;
+  const HEIGHTS = [.7, 1.55, .55, .9, 1.25, .45];  // loop heights: a natural rhythm, one tall flourish, trailing off
+  const N = 360, CYC = HEIGHTS.length - .8;
+  for (let k = 0; k <= N; k++) {
+    const t = k / N * Math.PI * 2 * CYC, c = t / (Math.PI * 2);
+    const i = Math.floor(c), f = c - i, hgt = HEIGHTS[Math.min(i, HEIGHTS.length - 1)] * (1 - f) + HEIGHTS[Math.min(i + 1, HEIGHTS.length - 1)] * f;
+    add(x0 + 6.6 * t + (9 + 7 * hgt) * Math.sin(t), base - 40 * hgt * (1 - Math.cos(t)) / 2);
+  }
+  const ex = x0 + 6.6 * Math.PI * 2 * CYC;
+  bez([ex, base], [ex + 30, base + 10], [ex + 10, base + 30], [ex - 60, base + 26]);       // swing back...
+  bez([ex - 60, base + 26], [ex - 160, base + 22], [-10, base + 20], [-6, base + 28]);  // ...under the whole name...
+  bez([-6, base + 28], [0, base + 38], [120, base + 30], [ex + 40, base + 4]);          // ...and flick out to the right
+  return pts;
+})();
+function drawSignature(t, ox, oy, k) {
+  if (k <= 0) return;
+  // your own signature, revealed left to right as if it were being written
+  const w = 210, h = w * sign.height / sign.width;
+  t.save(); t.beginPath(); t.rect(ox, oy - 10, w * k + 2, h + 20); t.clip();
+  t.drawImage(sign, ox, oy, w, h); t.restore();
+}
+
+// ---------------------------------------------------------------- the paper mesh
+const NX = 36, NY = 46;
+const verts = [];
+// a crease field: random fold lines, shared by the crumpled and the unfolded paper
+const folds = Array.from({ length: 14 }, () => { const a = rnd() * Math.PI; return { nx: Math.cos(a), ny: Math.sin(a), d: (rnd() - .5) * 1.4, s: rnd() < .5 ? 1 : -1 }; });
+const crease = (u, v) => folds.reduce((h, f) => h + f.s * Math.max(0, .14 - Math.abs(u * f.nx + v * f.ny - f.d)), 0);
+for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+  const u = i / NX - .5, v = j / NY - .5;      // paper coords, -.5..+.5
+  // where this point ends up on the ball: a lumpy sphere, folded points packed inward
+  const th = Math.atan2(v, u) + (rnd() - .5) * .9, r = Math.hypot(u, v) * 2;
+  const phi = r * Math.PI * .95 + (rnd() - .5) * .5;
+  const R = 70 * (.8 + rnd() * .35);
+  verts.push({ u, v, h: crease(u, v), bx: R * Math.sin(phi) * Math.cos(th), by: R * Math.sin(phi) * Math.sin(th), bz: R * Math.cos(phi) });
+}
+const V = (i, j) => verts[j * (NX + 1) + i];
+
+function frame(t) {
+  // timeline
+  const crumple = t < 1.4 ? 0 : t < 2.6 ? ease((t - 1.4) / 1.2) : t < 3.9 ? 1 : t < 5.5 ? 1 - ease((t - 3.9) / 1.6) : 0;
+  const creaseAmt = t < 1.4 ? 0 : t < 2.6 ? crumple : t < 5.5 ? Math.max(crumple, .32) : .32;   // creases stay after unfolding
+  const sigK = clamp((t - 5.9) / 2.0, 0, 1);
+  const fade = t < .3 ? t / .3 : t > DUR - .4 ? (DUR - t) / .4 : 1;
+  // the ball drops and bounces while crumpled
+  let bounce = 0, spin = 0;
+  if (t > 2.6 && t < 3.9) { const k = (t - 2.6) / 1.3; bounce = -Math.abs(Math.sin(k * Math.PI * 2)) * 60 * (1 - k); spin = k * Math.PI * 1.2; }
+  else if (t >= 3.9 && t < 5.5) spin = Math.PI * 1.2 * (1 - ease((t - 3.9) / 1.6));
+  drawLetter(sigK);
+
+  // the README's card: navy panel, blue glow top-left, plum glow bottom-right, rounded border
+  g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+  card(); g.save(); g.clip();
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#171B3A'); bg.addColorStop(.55, '#0F1228'); bg.addColorStop(1, '#0A0C1C');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  let gl = g.createRadialGradient(W * .2, H * .25, 0, W * .2, H * .25, W * .45); gl.addColorStop(0, 'rgba(42,90,168,.55)'); gl.addColorStop(1, 'rgba(42,90,168,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  gl = g.createRadialGradient(W * .82, H * .8, 0, W * .82, H * .8, W * .4); gl.addColorStop(0, 'rgba(122,47,126,.5)'); gl.addColorStop(1, 'rgba(122,47,126,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2 + bounce;
+  const cs = Math.cos(spin), sn = Math.sin(spin);
+  const P = verts.map(p => {
+    let x = p.u * PW, y = p.v * PH, z = p.h * 260 * creaseAmt;           // flat paper with creases
+    const k = crumple;
+    x = lerp(x, p.bx, k); y = lerp(y, p.by, k); z = lerp(z, p.bz, k);
+    const xr = x * cs - y * sn, yr = x * sn + y * cs;                     // spin in the plane of the screen
+    const persp = 900 / (900 - z);
+    return { X: cx + xr * persp, Y: cy + yr * persp, z };
+  });
+  // shadow on the "table"
+  const sh = lerp(PW * .52, 80, crumple);
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(W / 2, H / 2 + lerp(PH / 2, 85, crumple) + 14, sh, sh * .12, 0, 0, Math.PI * 2); g.fill();
+
+  const tris = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1;
+    tris.push([a, b, c], [b, d, c]);
+  }
+  tris.forEach(tr => tr.z = (P[tr[0]].z + P[tr[1]].z + P[tr[2]].z) / 3);
+  tris.sort((p, q) => p.z - q.z);
+  sg.setTransform(1, 0, 0, 1, 0, 0); sg.fillStyle = '#fff'; sg.fillRect(0, 0, W, H);
+  for (const tr of tris) drawTri(tr, P);
+  // shading: one opaque grey layer, multiplied once over the paper, so overlapping triangles never double up
+  g.globalCompositeOperation = 'multiply'; g.drawImage(shade, 0, 0); g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  if (fade < 1) { g.fillStyle = `rgba(15,18,40,${1 - fade})`; g.fillRect(0, 0, W, H); }   // fade in/out over the whole scene
+  g.restore();
+  card(); g.strokeStyle = '#272C50'; g.lineWidth = 2; g.stroke();
+}
+
+function card() { const r = 22; g.beginPath(); g.roundRect(1, 1, W - 2, H - 2, r); }
+
+function drawTri([a, b, c], P) {
+  const pa = P[a], pb = P[b], pc = P[c], va = verts[a], vb = verts[b], vc = verts[c];
+  // texture coords
+  const ua = (va.u + .5) * tex.width, wa = (va.v + .5) * tex.height, ub = (vb.u + .5) * tex.width, wb = (vb.v + .5) * tex.height, uc = (vc.u + .5) * tex.width, wc = (vc.v + .5) * tex.height;
+  // light from a 3D normal
+  const ex = pb.X - pa.X, ey = pb.Y - pa.Y, ez = pb.z - pa.z, fx = pc.X - pa.X, fy = pc.Y - pa.Y, fz = pc.z - pa.z;
+  let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
+  const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+  if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+  const light = clamp(1 + .9 * ((nx * -.45 + ny * -.55 + nz * .7) - .7), .25, 1.08);
+  g.save();
+  // grow the clip triangle by ~0.7px from its centre so neighbouring triangles overlap (no seams)
+  const mx = (pa.X + pb.X + pc.X) / 3, my = (pa.Y + pb.Y + pc.Y) / 3;
+  const grow = q => { const dx = q.X - mx, dy = q.Y - my, l = Math.hypot(dx, dy) || 1; return [q.X + dx / l * .7, q.Y + dy / l * .7]; };
+  const [A, B, Cc] = [grow(pa), grow(pb), grow(pc)];
+  g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(Cc[0], Cc[1]); g.closePath();
+  g.clip();
+  // affine map from texture triangle to screen triangle (expanded slightly to hide seams)
+  const den = (ub - ua) * (wc - wa) - (uc - ua) * (wb - wa);
+  const m11 = ((pb.X - pa.X) * (wc - wa) - (pc.X - pa.X) * (wb - wa)) / den;
+  const m12 = ((pb.Y - pa.Y) * (wc - wa) - (pc.Y - pa.Y) * (wb - wa)) / den;
+  const m21 = ((pc.X - pa.X) * (ub - ua) - (pb.X - pa.X) * (uc - ua)) / den;
+  const m22 = ((pc.Y - pa.Y) * (ub - ua) - (pb.Y - pa.Y) * (uc - ua)) / den;
+  const dx = pa.X - m11 * ua - m21 * wa, dy = pa.Y - m12 * ua - m22 * wa;
+  g.setTransform(m11, m12, m21, m22, dx, dy);
+  g.drawImage(tex, 0, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.restore();
+  const L = Math.round(255 * clamp(1 - (1 - Math.min(light, 1)) * .85, 0, 1));
+  sg.fillStyle = `rgb(${L},${L - 4 < 0 ? 0 : L - 4},${Math.min(255, L + 6)})`;
+  sg.beginPath(); sg.moveTo(A[0], A[1]); sg.lineTo(B[0], B[1]); sg.lineTo(Cc[0], Cc[1]); sg.closePath(); sg.fill();
+  g.beginPath(); g.moveTo(pa.X, pa.Y); g.lineTo(pb.X, pb.Y); g.lineTo(pc.X, pc.Y); g.closePath();
+  g.strokeStyle = g.fillStyle = 'rgba(0,0,0,0)';
+}
+window.ready = Promise.all([photo.decode(), sign.decode(), document.fonts.ready, document.fonts.load("56px 'Great Vibes'"), document.fonts.load("500 21px Caveat"), document.fonts.load("600 34px 'Cormorant Garamond'")]);
+window.render = frame; window.DUR = DUR;
+</script></body></html>

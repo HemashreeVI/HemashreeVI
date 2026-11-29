@@ -83,6 +83,8 @@
   <a href="https://www.hackerrank.com/profile/shreejith2005"><img src="https://raw.githubusercontent.com/HemashreeVI/HemashreeVI/output/hackerrank.svg" width="49%" alt="My HackerRank badges with their stars and problems solved. Updates automatically."></a>
 </p>
 
+<img src="./assets/intro/letter.webp?v=fff6ed25" width="100%" alt="A handwritten letter on lined paper with my photo taped to it gets crumpled into a ball, bounces, and is smoothed out again, creases and all. It reads: draft no. 3. Dear stranger, I wrote this three times. The first draft was too humble, the second read like a résumé, so here is the honest one. I'm the engineer who asks what happens when it breaks before what does it do. That question taught a walker to catch a fall, a rover to smell gas, and a booking system to never sell the same seat twice. I learned Japanese for fun, chess for patience and F1 for the thrill of shaving off milliseconds. If you're building something that matters, I'd love to be in the room. Let's write the next draft together. Signed, Hemashree.">
+
 <img src="./assets/cards/title-connect.svg?v=b574618a" width="100%" alt="07 Connect: Let's talk.">
 
 <p align="center">
