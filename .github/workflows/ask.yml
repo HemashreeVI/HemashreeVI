@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install the Anthropic SDK (only when a Claude key is configured)
         if: env.ANTHROPIC_API_KEY != ''
         run: python3 -m pip install --quiet anthropic
