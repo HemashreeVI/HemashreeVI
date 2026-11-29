@@ -1,0 +1,183 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css">
+<style>
+  html, body { margin: 0; background: transparent; }
+  #stage { position: relative; width: 1100px; height: 460px; overflow: hidden; border-radius: 22px; font-family: 'Cormorant Garamond', serif;
+    background: radial-gradient(60% 90% at 18% 20%, rgba(42,90,168,.55), transparent 70%), radial-gradient(50% 80% at 85% 85%, rgba(122,47,126,.5), transparent 70%), linear-gradient(135deg, #171B3A, #0F1228 55%, #0A0C1C); }
+  #stage::after { content: ''; position: absolute; inset: 0; border: 2px solid #272C50; border-radius: 22px; pointer-events: none; }
+  #fade { position: absolute; inset: 0; background: #0F1228; opacity: 0; pointer-events: none; z-index: 50; }
+  #book { position: absolute; left: 250px; top: 36px; width: 600px; height: 390px; perspective: 2200px; transform-style: preserve-3d; }
+  .shadow { position: absolute; left: 0; top: 392px; width: 600px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.5); filter: blur(10px); }
+  .page { position: absolute; top: 0; width: 300px; height: 390px; overflow: hidden; box-sizing: border-box; }
+  .L { left: 0; border-radius: 6px 0 0 6px; }
+  .R { left: 300px; border-radius: 0 6px 6px 0; }
+  .paper { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.34  0 0 0 0 0.2  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.22  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"), #EFE3CB; color: #1B2559; }
+  .paper.L { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.34  0 0 0 0 0.2  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.22  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"), radial-gradient(130% 100% at 55% 45%, transparent 60%, rgba(120,84,40,.18)), linear-gradient(90deg, #E6D7BA 0%, #EFE3CB 12%, #EFE3CB 86%, #D9C6A2 100%); }
+  .paper.R { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.34  0 0 0 0 0.2  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.22  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"), radial-gradient(130% 100% at 45% 45%, transparent 60%, rgba(120,84,40,.18)), linear-gradient(90deg, #D2BE98 0%, #EFE3CB 10%, #EFE3CB 92%, #E6D7BA 100%); }
+  .flip { position: absolute; left: 300px; top: 0; width: 300px; height: 390px; transform-origin: 0 50%; transform-style: preserve-3d; z-index: 10; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+  .face.back { transform: rotateY(180deg); }
+  .shade { position: absolute; inset: 0; pointer-events: none; }
+  /* page content */
+  .date { position: absolute; left: 30px; top: 26px; font: 600 12px 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: 2px; color: #5B6BC7; }
+  .num { position: absolute; bottom: 14px; font: 500 12px 'Cormorant Garamond'; color: #8A7F6A; }
+  .L .num { left: 24px; } .R .num { right: 24px; }
+  .chap { position: absolute; left: 30px; top: 30px; font: italic 500 15px 'Cormorant Garamond'; color: #7C6E58; }
+  .title { position: absolute; left: 30px; top: 54px; right: 26px; font: 600 30px/1.05 'Cormorant Garamond'; color: #1B2559; }
+  .body { position: absolute; left: 30px; right: 28px; top: 130px; font: 500 15.5px/1.45 'Cormorant Garamond'; color: #2B2F55; }
+  .note { position: absolute; left: 34px; right: 26px; bottom: 44px; font: 600 21px/1.15 Caveat; color: #2742C4; transform: rotate(-2.5deg); }
+  .note::before { content: '↳ '; }
+  .pola { position: absolute; background: #fff; padding: 8px 8px 30px; box-shadow: 0 6px 16px rgba(40,30,20,.25); }
+  .pola img { display: block; object-fit: cover; }
+  .pola .cap { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 500 16px Caveat; color: #5A4E3C; }
+  .tape { position: absolute; width: 56px; height: 18px; background: rgba(240,220,160,.75); }
+  .draw { position: absolute; left: 30px; top: 70px; width: 240px; height: 250px; }
+  .ink { fill: none; stroke: #1B2559; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .red { fill: none; stroke: #D6336C; stroke-width: 2.4; stroke-linecap: round; }
+  /* cover: soft brown leather */
+  .leather { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.09  0 0 0 0 0.04  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"), radial-gradient(120% 90% at 30% 20%, rgba(255,220,180,.18), transparent 55%), linear-gradient(145deg, #8A5634, #6B3F24 55%, #4E2C18); }
+  .cover { color: #E8C98F; border-radius: 0 10px 10px 0; box-shadow: inset 7px 0 12px rgba(0,0,0,.45), inset -2px 0 0 rgba(255,220,170,.12); }
+  .cover .frame { position: absolute; inset: 14px; border: 2px dashed rgba(232,201,143,.55); border-radius: 6px; }
+  .cover .t1, .cover .t2, .cover .t3 { text-shadow: 0 1px 0 rgba(255,240,210,.22), 0 -1px 1px rgba(0,0,0,.55); }
+  .cover .t1 { position: absolute; left: 0; right: 0; top: 96px; text-align: center; font: italic 500 22px 'Cormorant Garamond'; color: #E8C98F; }
+  .cover .t2 { position: absolute; left: 0; right: 0; top: 124px; text-align: center; font: 600 46px 'Cormorant Garamond'; letter-spacing: 2px;
+    background: linear-gradient(180deg, #FFF3D2, #EBC27A 55%, #C99A4C); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0,0,0,.45)); }
+  .cover .t3 { position: absolute; left: 0; right: 0; top: 196px; text-align: center; font: 500 13px 'IBM Plex Mono', monospace; letter-spacing: 4px; color: #D8B676; }
+  .cover .orn { position: absolute; left: 120px; top: 238px; width: 60px; height: 60px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+  .inside { box-shadow: inset -8px 0 14px rgba(0,0,0,.4); }
+  .inside .ex { position: absolute; inset: 44px 36px; background: #F3E9D4; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    color: #5A3A22; text-align: center; padding-top: 96px; font: italic 500 18px 'Cormorant Garamond'; }
+  .inside .ex::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(138,86,52,.45); border-radius: 2px; }
+  .board { position: absolute; top: -9px; width: 309px; height: 408px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+  #boardL { left: -9px; border-radius: 10px 0 0 10px; }
+  #boardR { left: 300px; border-radius: 0 10px 10px 0; }
+  .sign { position: absolute; right: 26px; bottom: 30px; width: 170px; }
+</style></head>
+<body><div id="stage">
+  <div id="book"><div class="shadow" id="shadow"></div><div class="board leather" id="boardL"></div><div class="board leather" id="boardR"></div>
+    <div class="page L" id="left"></div>
+    <div class="page R" id="right"></div>
+    <div class="flip" id="flip"><div class="face front" id="front"></div><div class="face back" id="back"></div></div>
+  </div>
+  <div id="fade"></div>
+</div>
+<script>
+const ink = s => `<svg class="draw" viewBox="0 0 240 250">${s}</svg>`;
+const pola = (src, x, y, w, h, rot, cap, tape = true) => `<div class="pola" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">` +
+  `<img src="${src}" style="width:${w}px;height:${h}px">${cap ? `<div class="cap">${cap}</div>` : ''}</div>` +
+  (tape ? `<div class="tape" style="left:${x + w / 2 - 20}px;top:${y - 8}px;transform:rotate(${rot - 6}deg)"></div>` : '');
+
+const CH = [
+  { date: '2009 – 2023', title: 'MIRS School', body: 'Fourteen years and one science topper: 99 out of 100. Picked up a Cambridge English certificate on the way.', note: 'where the curiosity started',
+    pic: ink(`<rect x="34" y="40" width="150" height="190" rx="6" class="ink"/><path d="M58 40 V230" class="ink" style="stroke:#D6336C;stroke-width:1.2"/>` +
+      [80, 104, 128, 152, 176, 200].map(y => `<path d="M66 ${y} H${170 - (y % 3) * 8}" class="ink" style="stroke-width:1.2;opacity:.5"/>`).join('') +
+      `<ellipse cx="150" cy="86" rx="46" ry="30" class="red" transform="rotate(-8 150 86)"/><text x="150" y="96" text-anchor="middle" style="font:700 28px Caveat;fill:#D6336C">99/100</text>` +
+      `<path d="M190 150 l22 -40 l10 6 l-22 40 z M190 150 l-3 10 l9 -5" class="ink"/>`) },
+  { date: 'AUG 2023', title: 'VIT Chennai', body: 'B.Tech in Computer Science Engineering. Team lead at CodeYGen, and design lead for the fitness club by night.', note: "day one: had no idea what Kafka was",
+    pic: pola('photo.jpg', 52, 64, 186, 226, -3, 'first year ✦') },
+  { date: 'MAY – JUL 2025', title: 'Research intern', body: 'Human pose estimation with MMPose, checked frame by frame against Kinovea.', note: 'taught a computer to watch people walk',
+    pic: ink(`<g transform="translate(70 20)">` +
+      `<circle cx="50" cy="28" r="14" class="ink"/>` +
+      `<path d="M50 42 V120 M50 62 L18 96 L8 130 M50 62 L84 92 L100 124 M50 120 L28 170 L22 220 M50 120 L74 168 L88 216" class="ink"/>` +
+      [[50,42],[18,96],[8,130],[84,92],[100,124],[50,120],[28,170],[22,220],[74,168],[88,216]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#D6336C"/>`).join('') +
+      `</g><text x="20" y="242" style="font:600 16px Caveat;fill:#5B6BC7">17 keypoints, 30 fps</text>`) },
+  { date: 'JUN 2025', title: 'Singapore', body: 'NUS Industry 4.0 programme, SuperAI at Marina Bay Sands, and an IBM Generative AI certificate.', note: 'first flight, all for code ✈',
+    pic: ink(`<path d="M10 200 H230" class="ink"/>` +
+      `<path d="M34 200 L40 104 L50 104 L54 200 M66 200 L70 100 L80 100 L86 200 M98 200 L100 104 L110 104 L118 200" class="ink" style="fill:#DCE2F7"/>` +
+      `<path d="M24 92 H128 Q136 92 134 98 H26 Q20 98 24 92 Z" class="ink" style="fill:#1B2559"/>` +
+`<path d="M140 200 V150 M150 200 V130 M162 200 V160 M176 200 V120 M188 200 V140 M204 200 V165" class="ink"/>` +
+      `<path d="M120 215 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 M20 225 q10 -6 20 0 t20 0 t20 0 t20 0" class="ink" style="stroke-width:1.2;opacity:.6"/>` +
+      `<path d="M150 40 l40 -14 l-30 22 l-4 14 l-6 -14 z" class="ink"/><path d="M60 40 q30 -20 60 6" class="ink" style="stroke-dasharray:4 5;stroke-width:1.4"/>`) },
+  { date: 'JUL – SEP 2025', title: 'Dental X-ray AI', body: 'YOLOv9 reading 13,000+ panoramic X-rays: 31 conditions, with heatmaps of where the model looked.', note: 'a very patient dataset',
+    pic: pola('dental.webp', 26, 82, 232, 136, 2.5, '31 classes, mAP 38.7%') },
+  { date: '2025 – 26', title: 'Two patents', body: 'A smart walker that predicts a fall before it happens, and a rover that maps hazards in disaster zones.', note: 'co-inventor. still sinking in.',
+    pic: pola('walker.webp', 16, 58, 160, 92, -5, 'smart walker') + pola('rover.webp', 92, 196, 160, 92, 4, 'hazard rover') },
+  { date: '2026', title: 'Backend & DevOps', body: "SeatLock, RootLens and TriageIQ: systems that never double-book, find the root cause, and triage the inbox.", note: '200 threads, 1 seat, 0 drama',
+    pic: pola('seatlock.webp', 26, 82, 232, 136, -2.5, 'SeatLock under load') },
+  { date: 'OCT 2026', title: 'Open source', body: 'My first pull request merged, and 14 MIT-licensed tools of my own out in the world.', note: 'framed it. metaphorically.',
+    pic: ink(`<path d="M20 160 H220" class="ink" style="stroke-width:3;stroke:#8A94B8"/>` +
+      `<path d="M60 160 C80 160 80 100 104 100 H150 C174 100 174 160 194 160" class="ink" style="stroke-width:3;stroke:#7B5CF0"/>` +
+      [40, 60, 194, 216].map(x => `<circle cx="${x}" cy="160" r="8" fill="#F6F1E7" stroke="#8A94B8" stroke-width="3"/>`).join('') +
+      [104, 128, 150].map(x => `<circle cx="${x}" cy="100" r="8" fill="#F6F1E7" stroke="#7B5CF0" stroke-width="3"/>`).join('') +
+      `<circle cx="194" cy="160" r="14" class="red"/><text x="104" y="80" style="font:600 16px Caveat;fill:#7B5CF0">my branch</text>` +
+      `<text x="150" y="196" style="font:700 18px Caveat;fill:#D6336C">merged!</text>`) },
+  { date: 'NOW', title: 'Chapter ∞', body: 'Building more, grinding LeetCode, and looking for the team that writes the next page with me.', note: 'the next page is yours', last: true,
+    pic: pola('id-photo.webp', 60, 72, 170, 170, 3, 'still building ✦') },
+];
+const pageL = (c, i) => `<div class="page-inner">${c.pic}<div class="date">${c.date}</div><div class="num">${i * 2 + 1}</div></div>`;
+const pageR = (c, i) => `<div class="chap">chapter ${String(i + 1).padStart(2, '0')}</div><div class="title">${c.title}</div><div class="body">${c.body}</div>` +
+  `<div class="note"${c.last ? ' style="bottom:118px"' : ''}>${c.note}</div>${c.last ? '<img class="sign" src="sign.png">' : ''}<div class="num">${i * 2 + 2}</div>`;
+const COVER = `<div class="frame"></div><div class="t1">the journey of</div><div class="t2">Hemashree</div><div class="t3">2009 → NOW</div>` +
+  `<svg class="orn" viewBox="0 0 60 60"><path d="M30 6 L36 24 L54 30 L36 36 L30 54 L24 36 L6 30 L24 24 Z" fill="none" stroke="#E0B96E" stroke-width="1.6"/><circle cx="30" cy="30" r="3" fill="#E0B96E"/></svg>`;
+const INSIDE = `<div class="ex">this book belongs to<br><span style="font:600 28px Caveat;color:#2742C4">Hemashree</span><br><span style="font-size:14px">a CSE student who keeps building</span></div>`;
+
+// spreads: S[0] = closed book (cover on the right), then one spread per chapter
+const S = [{ L: null, R: { cls: 'leather cover', html: COVER } }, ...CH.map((c, i) => ({ L: { cls: 'paper', html: pageL(c, i) }, R: { cls: 'paper', html: pageR(c, i) } }))];
+// after the cover: the inside cover on the left, a short opening page on the right
+const PROLOGUE = `<div class="chap">before we begin</div><div class="title">Nine chapters,<br>one stubborn engineer.</div>` +
+  `<div class="body" style="top:166px">Every page is a place I learned something. Some were classrooms, some were bugs at 2 a.m.</div>` +
+  `<div class="note">turn the page →</div><div class="num">i</div>`;
+S.splice(1, 0, { L: { cls: 'leather inside', html: INSIDE }, R: { cls: 'paper', html: PROLOGUE } });
+const HOLD0 = 0.9, STEP = 2.45, FLIP = 0.95, END_HOLD = 3.4;
+const NFLIPS = S.length - 1;
+const DUR = HOLD0 + (NFLIPS - 1) * STEP + FLIP + END_HOLD;
+window.DUR = DUR;
+
+const $ = id => document.getElementById(id);
+const cache = {};
+function setPage(el, p, extraCls = '') {
+  const key = p ? p.cls + p.html : 'none';
+  if (cache[el.id] === key) return;
+  cache[el.id] = key;
+  if (!p) { el.style.visibility = 'hidden'; el.innerHTML = ''; return; }
+  el.style.visibility = 'visible';
+  el.className = el.className.split(' ').filter(c => !['paper', 'cover', 'inside', 'leather'].includes(c)).join(' ') + ' ' + p.cls;
+  el.innerHTML = p.html + '<div class="shade"></div>';
+}
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+function render(t) {
+  // which flip are we in?
+  let i = Math.floor((t - HOLD0) / STEP); let p = 0;
+  if (t < HOLD0) { i = -1; } else {
+    i = Math.min(i, NFLIPS - 1);
+    const local = t - HOLD0 - i * STEP;
+    p = local < FLIP ? ease(local / FLIP) : 1;
+    if (local >= FLIP) { i = i + 1; p = 0; if (i > NFLIPS - 1) { i = NFLIPS; } }
+  }
+  const s = i < 0 ? 0 : i;                       // spread showing (before any flip in progress)
+  const flipping = i >= 0 && i < NFLIPS && p > 0 && p < 1;
+  const cur = S[Math.min(s, S.length - 1)], nxt = S[Math.min(s + 1, S.length - 1)];
+  setPage($('left'), cur.L);
+  setPage($('right'), flipping ? nxt.R : cur.R);
+  const flip = $('flip');
+  if (flipping) {
+    flip.style.display = 'block';
+    setPage($('front'), cur.R); setPage($('back'), nxt.L);
+    const ang = -180 * p;
+    flip.style.transform = `rotateY(${ang}deg) translateZ(1px)`;
+    // shading: the turning page darkens as it lifts; the page beneath gets the shadow
+    const lift = Math.sin(p * Math.PI);
+    $('front').querySelector('.shade').style.background = `linear-gradient(90deg, rgba(0,0,0,${.06 + .3 * p}), rgba(255,255,255,${.12 * lift}) 60%, rgba(0,0,0,${.18 * p}))`;
+    $('back').querySelector('.shade').style.background = `linear-gradient(270deg, rgba(0,0,0,${.3 * (1 - p)}), rgba(255,255,255,${.1 * lift}) 55%, rgba(0,0,0,0))`;
+    $('right').querySelector('.shade').style.background = `linear-gradient(90deg, rgba(0,0,0,${.35 * lift}), rgba(0,0,0,0) ${30 + 60 * (1 - p)}%)`;
+    $('left').querySelector('.shade') && ($('left').querySelector('.shade').style.background = `linear-gradient(270deg, rgba(0,0,0,${.3 * lift * p}), rgba(0,0,0,0) ${20 + 50 * p}%)`);
+  } else {
+    flip.style.display = 'none';
+    for (const id of ['right', 'left']) { const sh = $(id).querySelector('.shade'); if (sh) sh.style.background = 'none'; }
+  }
+  // the closed book sits centred; it slides over as the cover opens
+  const open = i < 0 ? 0 : i === 0 ? p : 1;
+  $('book').style.transform = `translateX(${-150 * (1 - open)}px)`;
+  $('shadow').style.left = `${300 * (1 - open)}px`; $('shadow').style.width = `${300 + 300 * open}px`;
+  $('boardL').style.display = s >= 1 ? 'block' : 'none';
+  $('boardR').style.display = s >= 1 || flipping ? 'block' : 'none';
+  $('fade').style.opacity = t < .35 ? 1 - t / .35 : t > DUR - .45 ? (t - (DUR - .45)) / .45 : 0;
+}
+window.render = render;
+window.ready = Promise.all([document.fonts.ready, document.fonts.load('600 30px "Cormorant Garamond"'), document.fonts.load('600 21px Caveat'),
+  ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
+    // preload every image used by the pages
+    return Promise.all(['photo.jpg', 'dental.webp', 'walker.webp', 'rover.webp', 'seatlock.webp', 'id-photo.webp', 'sign.png'].map(src => { const im = new Image(); im.src = src; return im.decode(); }));
+  });
+</script></body></html>
