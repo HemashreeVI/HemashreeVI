@@ -54,7 +54,7 @@
   .logo { position: absolute; right: 24px; top: 24px; height: 44px; mix-blend-mode: multiply; }
   .signwrap { position: absolute; right: 26px; bottom: 30px; width: 170px; overflow: hidden; }
   .sign2 { display: block; width: 170px; }
-  .pen { position: absolute; width: 46px; height: 46px; pointer-events: none; display: none; }
+  .pen { display: none !important; }
   .sign { position: absolute; right: 26px; bottom: 30px; width: 170px; }
 </style></head>
 <body><div id="stage">
@@ -73,10 +73,8 @@ const pola = (src, x, y, w, h, rot, cap, tape = true) => `<div class="pola" styl
 
 const CH = [
   { logo: ['mirs.png'], logoH: 50, date: '2009 – 2023', title: 'MIRS School', body: 'Fourteen years and one science topper: 99 out of 100. Picked up a Cambridge English certificate on the way.', note: 'where the curiosity started',
-    pic: ink(`<rect x="34" y="40" width="150" height="190" rx="6" class="ink"/><path d="M58 40 V230" class="ink" style="stroke:#D6336C;stroke-width:1.2"/>` +
-      [80, 104, 128, 152, 176, 200].map(y => `<path d="M66 ${y} H${170 - (y % 3) * 8}" class="ink" style="stroke-width:1.2;opacity:.5"/>`).join('') +
-      `<ellipse cx="150" cy="86" rx="46" ry="30" class="red" transform="rotate(-8 150 86)"/><text x="150" y="96" text-anchor="middle" style="font:700 28px Caveat;fill:#D6336C">99/100</text>` +
-      `<path d="M190 150 l22 -40 l10 6 l-22 40 z M190 150 l-3 10 l9 -5" class="ink"/>`) },
+    pic: pola('school-1.webp', 14, 56, 168, 140, -4, 'MIRS') + pola('school-2.webp', 96, 196, 150, 100, 4, 'the garden') +
+      ink(`<g transform="translate(150 -14)"><ellipse cx="44" cy="52" rx="38" ry="22" class="red" transform="rotate(-8 44 52)"/><text x="44" y="60" text-anchor="middle" style="font:700 22px Caveat;fill:#D6336C">99/100</text></g>`) },
   { logo: ['vit.png'], logoH: 34, date: 'AUG 2023', title: 'VIT Chennai', body: 'B.Tech in Computer Science Engineering. Team lead at CodeYGen, and design lead for the fitness club by night.', note: "day one: had no idea what Kafka was",
     pic: pola('photo.jpg', 52, 64, 186, 226, -3, 'first year ✦') },
   { logo: ['vit.png'], logoH: 30, date: 'MAY – JUL 2025', title: 'Research intern', body: 'Human pose estimation with MMPose at VIT Chennai, checked frame by frame against Kinovea.', note: 'taught a computer to watch people walk',
@@ -193,6 +191,6 @@ window.render = t => { drawFrame(t); signPen(t);
 window.ready = Promise.all([measureInk(), document.fonts.ready, document.fonts.load('600 30px "Cormorant Garamond"'), document.fonts.load('600 21px Caveat'),
   ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
     // preload every image used by the pages
-    return Promise.all(['photo.jpg', 'dental.webp', 'sg-ntu.webp', 'sg-merlion.webp', 'mirs.png', 'vit.png', 'vit-campus.webp', 'nus.png', 'ntu.png', 'walker.webp', 'rover.webp', 'seatlock.webp', 'id-photo.webp', 'sign.png'].map(src => { const im = new Image(); im.src = src; return im.decode(); }));
+    return Promise.all(['photo.jpg', 'dental.webp', 'sg-ntu.webp', 'sg-merlion.webp', 'mirs.png', 'vit.png', 'school-1.webp', 'school-2.webp', 'vit-campus.webp', 'nus.png', 'ntu.png', 'walker.webp', 'rover.webp', 'seatlock.webp', 'id-photo.webp', 'sign.png'].map(src => { const im = new Image(); im.src = src; return im.decode(); }));
   });
 </script></body></html>
